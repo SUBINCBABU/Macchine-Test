@@ -1,0 +1,170 @@
+<!-- Add/Edit User Component -->
+<div class="adduser-container">
+    <!-- Header Section -->
+    <div class="adduser-header">
+        <h2 class="page-title">{{ isEditMode ? 'Edit User' : 'Add New User' }}</h2>
+        <div class="header-actions">
+            <span class="breadcrumb">
+                <a routerLink="/users" class="breadcrumb-link">Users</a>
+                <span class="separator">-</span>
+                <span class="current">{{ isEditMode ? 'Edit User' : 'Add New User' }}</span>
+            </span>
+        </div>
+    </div>
+
+    <!-- User Form -->
+    <div class="form-container">
+        <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="user-form">
+
+            <!-- Profile Image Section -->
+            <div class="profile-section">
+                <div class="profile-image-container">
+                    <div class="profile-image" [class.has-image]="profileImageUrl">
+                        <img *ngIf="profileImageUrl" [src]="profileImageUrl" alt="Profile" class="profile-img">
+                        <div *ngIf="!profileImageUrl" class="placeholder-icon">
+                            <i class="icon-user"></i>
+                        </div>
+
+                        <!-- Upload/Delete Actions -->
+                        <div class="image-actions">
+                            <button type="button" class="btn-upload" (click)="triggerFileInput()"
+                                [disabled]="isLoading">
+                                <i class="icon-upload"></i>
+                            </button>
+                            <button *ngIf="profileImageUrl" type="button" class="btn-delete-image"
+                                (click)="removeImage()" [disabled]="isLoading">
+                                <i class="icon-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Hidden File Input -->
+                    <input #fileInput type="file" accept="image/*" (change)="onImageSelected($event)"
+                        class="hidden-file-input">
+                </div>
+            </div>
+
+            <!-- Form Fields -->
+            <div class="form-grid">
+
+                <!-- Name Field -->
+                <div class="form-group">
+                    <label for="name" class="form-label">
+                        Name<span class="required">*</span>
+                    </label>
+                    <input id="name" type="text" formControlName="name" placeholder="Enter your name" class="form-input"
+                        [class.error]="isFieldInvalid('name')">
+                    <div *ngIf="isFieldInvalid('name')" class="error-message">
+                        <span *ngIf="userForm.get('name')?.errors?.['required']">Name is required.</span>
+                        <span *ngIf="userForm.get('name')?.errors?.['minlength']">Name must be at least 2 characters
+                            long.</span>
+                    </div>
+                </div>
+
+                <!-- Email Field -->
+                <div class="form-group">
+                    <label for="email" class="form-label">
+                        Email<span class="required">*</span>
+                    </label>
+                    <input id="email" type="email" formControlName="email" placeholder="Enter email" class="form-input"
+                        [class.error]="isFieldInvalid('email')">
+                    <div *ngIf="isFieldInvalid('email')" class="error-message">
+                        <span *ngIf="userForm.get('email')?.errors?.['required']">Email is required.</span>
+                        <span *ngIf="userForm.get('email')?.errors?.['email']">Please enter a valid email
+                            address.</span>
+                    </div>
+                </div>
+
+                <!-- Phone Field -->
+                <div class="form-group">
+                    <label for="phone" class="form-label">Phone</label>
+                    <input id="phone" type="tel" formControlName="phone" placeholder="Enter your phone number"
+                        class="form-input" [class.error]="isFieldInvalid('phone')" (input)="onPhoneInput($event)">
+                    <div *ngIf="isFieldInvalid('phone')" class="error-message">
+                        <span *ngIf="userForm.get('phone')?.errors?.['pattern']">Phone number must contain only
+                            digits.</span>
+                        <span *ngIf="userForm.get('phone')?.errors?.['minlength']">Phone number must be at least 10
+                            digits.</span>
+                        <span *ngIf="userForm.get('phone')?.errors?.['maxlength']">Phone number cannot exceed 15
+                            digits.</span>
+                    </div>
+                </div>
+
+                <!-- Title Field -->
+                <div class="form-group">
+                    <label for="title" class="form-label">Title</label>
+                    <input id="title" type="text" formControlName="title" placeholder="Enter your title"
+                        class="form-input">
+                </div>
+
+                <!-- Initials Field -->
+                <div class="form-group">
+                    <label for="initials" class="form-label">Initials</label>
+                    <input id="initials" type="text" formControlName="initials" placeholder="Enter your initials"
+                        class="form-input" maxlength="3">
+                </div>
+
+                <!-- Role Field -->
+                <div class="form-group">
+                    <label for="role" class="form-label">
+                        Role<span class="required">*</span>
+                    </label>
+                    <select id="role" formControlName="role" class="form-select" [class.error]="isFieldInvalid('role')">
+                        <option value="" disabled>Select your role</option>
+                        <option value="Admin">Admin</option>
+                        <option value="Manager">Manager</option>
+                        <option value="User">User</option>
+                        <option value="Sales Rep">Sales Rep</option>
+                        <option value="Production Manager">Production Manager</option>
+                        <option value="Project Manager">Project Manager</option>
+                        <option value="Designer">Designer</option>
+                    </select>
+                    <div *ngIf="isFieldInvalid('role')" class="error-message">
+                        <span *ngIf="userForm.get('role')?.errors?.['required']">Role is required.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Responsibilities Section -->
+            <div class="responsibilities-section">
+                <label class="form-label">
+                    Responsibilities<span class="required">*</span>
+                </label>
+                <div class="responsibilities-grid">
+                    <div class="checkbox-group" *ngFor="let responsibility of availableResponsibilities">
+                        <input type="checkbox" [id]="responsibility.value" [value]="responsibility.value"
+                            (change)="onResponsibilityChange($event)"
+                            [checked]="selectedResponsibilities.includes(responsibility.value)" class="checkbox-input">
+                        <label [for]="responsibility.value" class="checkbox-label">
+                            {{ responsibility.label }}
+                        </label>
+                    </div>
+                </div>
+                <div *ngIf="responsibilityError" class="error-message">
+                    At least one responsibility must be selected.
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <button type="button" class="btn-cancel" (click)="onCancel()" [disabled]="isLoading">
+                    Cancel
+                </button>
+                <button type="submit" class="btn-save" [disabled]="isLoading">
+                    <span *ngIf="isLoading" class="loading-spinner"></span>
+                    {{ isLoading ? 'Saving...' : 'Save' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" *ngIf="showToast" [ngClass]="{'success': toastType === 'success', 'error': toastType === 'error'}">
+    <i class="toast-icon"
+        [ngClass]="{'icon-success': toastType === 'success', 'icon-error': toastType === 'error'}"></i>
+    <span>{{ toastMessage }}</span>
+    <button class="toast-close" (click)="closeToast()">
+        <i class="icon-close"></i>
+    </button>
+</div>

@@ -1,0 +1,159 @@
+<!-- Users Management Component -->
+<div class="users-container">
+  <!-- Header Section -->
+  <div class="users-header">
+    <h2 class="page-title">Users</h2>
+    <div class="header-actions">
+      <button class="btn-users" (click)="exportUsers()">
+        <i class="icon-export"></i>Users
+      </button>
+      <button class="btn-add-user" (click)="addNewUser()">
+        <i class="icon-plus"></i>Add New User
+      </button>
+      <button class="btn-menu">
+        <i class="icon-menu"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="search-container">
+      <input 
+        type="text" 
+        placeholder="Search" 
+        class="search-input"
+        [(ngModel)]="searchTerm"
+        (input)="onSearch()"
+      >
+      <i class="search-icon"></i>
+    </div>
+    
+    <div class="status-filter">
+      <select class="status-dropdown" [(ngModel)]="statusFilter" (change)="onStatusFilter()">
+        <option value="">Select Status</option>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+      </select>
+      <i class="dropdown-icon"></i>
+    </div>
+  </div>
+
+  <!-- Users Table -->
+  <div class="table-container">
+    <table class="users-table">
+      <thead>
+        <tr>
+          <th>S.L</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Initials</th>
+          <th>Phone</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Title</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let user of paginatedUsers; let i = index" class="user-row">
+          <td>{{ (currentPage - 1) * itemsPerPage + i + 1 }}</td>
+          <td class="name-cell">{{ user.first_name }}</td>
+          <td class="email-cell">{{ user.email }}</td>
+          <td class="initials-cell">
+            <span class="initials-badge">{{ user.initials }}</span>
+          </td>
+          <td class="phone-cell">{{ user.phone }}</td>
+         <td class="role-cell">{{ user.title }}</td>
+          <td class="status-cell">
+            <span 
+              class="status-badge" 
+              [ngClass]="{'active': user.status === 'Active', 'inactive': user.status === 'Inactive'}"
+            >
+              {{ user.status }}
+            </span>
+          </td>
+          <td class="title-cell">{{ user.title }}</td>
+          <td class="action-cell">
+            <button class="btn-action edit" (click)="editUser(user)" title="Edit User">
+              <i class="icon-edit"></i>
+            </button>
+            <button class="btn-action delete" (click)="confirmDelete(user)" title="Delete User">
+              <i class="icon-delete"></i>
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <!-- No Results Message -->
+    <div *ngIf="filteredUsers.length === 0" class="no-results">
+      <p>No users found matching your criteria.</p>
+    </div>
+  </div>
+
+  <!-- Pagination Controls -->
+  <div class="pagination-container">
+    <div class="pagination-info">
+      <span>Rows per page: </span>
+      <select class="rows-per-page" [(ngModel)]="itemsPerPage" (change)="onItemsPerPageChange()">
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="25">25</option>
+        <option value="50">50</option>
+      </select>
+      <span class="page-info">{{ getPageInfo() }}</span>
+    </div>
+    
+    <div class="pagination-controls">
+      <button 
+        class="btn-page" 
+        [disabled]="currentPage === 1"
+        (click)="goToPage(currentPage - 1)"
+      >
+        <i class="icon-prev"></i>
+      </button>
+      
+      <button 
+        *ngFor="let page of getVisiblePages()" 
+        class="btn-page"
+        [ngClass]="{'active': page === currentPage}"
+        (click)="goToPage(page)"
+      >
+        {{ page }}
+      </button>
+      
+      <button 
+        class="btn-page" 
+        [disabled]="currentPage === totalPages"
+        (click)="goToPage(currentPage + 1)"
+      >
+        <i class="icon-next"></i>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" *ngIf="showDeleteModal" (click)="cancelDelete()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-icon">
+      <i class="icon-warning"></i>
+    </div>
+    <h3>Are you sure?</h3>
+    <p>You won't be able to revert this!</p>
+    <div class="modal-actions">
+      <button class="btn-cancel" (click)="cancelDelete()">Cancel</button>
+      <button class="btn-delete-confirm" (click)="deleteUser()">Yes, delete it</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="toast" *ngIf="showToast" [ngClass]="{'success': toastType === 'success', 'error': toastType === 'error'}">
+  <i class="toast-icon" [ngClass]="{'icon-success': toastType === 'success', 'icon-error': toastType === 'error'}"></i>
+  <span>{{ toastMessage }}</span>
+  <button class="toast-close" (click)="closeToast()">
+    <i class="icon-close"></i>
+  </button>
+</div>
